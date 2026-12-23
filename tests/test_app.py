@@ -116,6 +116,10 @@ class ServiceTests(unittest.TestCase):
 
     def test_demo_wiring(self):
         self.assertIsInstance(build_service().handle(FARMER, "Muraho"), Delivery)
+    def test_separator_style_is_not_a_change(self):
+        service, _ = service_with("amafaranga 25.000")
+        self.assertFalse(
+            service.handle(SUPPLIER, "25,000 francs").numbers_changed)
 
 
 if __name__ == "__main__":

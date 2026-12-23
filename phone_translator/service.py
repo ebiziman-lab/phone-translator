@@ -15,6 +15,10 @@ MAX_OUTPUT_SEGMENTS = 3
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 log = logging.getLogger(__name__)
+def _numbers(text: str) -> Counter:
+    """Count the numbers in text, ignoring thousands separators."""
+    return Counter(re.sub(r"[.,](?=\d{3}(?!\d))", "", number)
+                   for number in _NUMBER.findall(text))
 
 
 class Reason(Enum):
@@ -71,8 +75,7 @@ class TranslationService:
             if not translated:
                 return Rejection(Reason.TRANSLATION_FAILED)
 
-        changed = Counter(_NUMBER.findall(original)) != Counter(
-            _NUMBER.findall(translated))
+        changed = _numbers(original) != _numbers(translated)
         if changed:  # show the original so the reader can check the figures
             translated = f"{translated}\n[?] {original}"
 
