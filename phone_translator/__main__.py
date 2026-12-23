@@ -1,5 +1,7 @@
 """Terminal simulation: python -m phone_translator"""
 
+import sys
+
 from .routing import Directory, Participant
 from .service import Rejection, TranslationService
 from .translation import Language, PlaceholderTranslator
@@ -7,17 +9,21 @@ from .translation import Language, PlaceholderTranslator
 PHONES = {"farmer": "+250700000001", "supplier": "+250700000002"}  # made up
 
 
-def build_service() -> TranslationService:
+def build_service(translator=None) -> TranslationService:
     directory = Directory()
     directory.pair(
         Participant(PHONES["farmer"], Language.KINYARWANDA),
         Participant(PHONES["supplier"], Language.ENGLISH),
     )
-    return TranslationService(directory, PlaceholderTranslator())
+    return TranslationService(directory, translator or PlaceholderTranslator())
 
 
 def main() -> None:
-    service = build_service()
+    translator = None
+    if "--nllb" in sys.argv:
+        from .nllb import NllbTranslator
+        translator = NllbTranslator()
+    service = build_service(translator)
     print("Simulated SMS chat. Type 'quit' or press Ctrl+C to stop.")
     try:
         while (name := input("\nSender (farmer/supplier): ").strip().lower()) != "quit":
